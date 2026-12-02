@@ -1,116 +1,71 @@
 import json
 from pathlib import Path
-import re
 import shutil
 import sys
 import tempfile
 import unittest
+from xml.etree import ElementTree
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from build import ROOT, build, metadata
 
 
 class BuildTests(unittest.TestCase):
     def setUp(self):
-        self.temporary = tempfile.TemporaryDirectory()
-        self.addCleanup(self.temporary.cleanup)
-        self.root = Path(self.temporary.name)
-        shutil.copytree(ROOT / "web", self.root / "web")
-        shutil.copyfile(ROOT / "tool.json", self.root / "tool.json")
-        shutil.copyfile(ROOT / "README.md", self.root / "README.md")
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        for path in ('web', 'data'):
+            shutil.copytree(ROOT / path, self.root / path)
+        for path in ('tool.json', 'README.md'):
+            shutil.copyfile(ROOT / path, self.root / path)
+        self.path = self.root / 'data/plates.json'
+        self.index = json.loads(self.path.read_text())
 
-    def edit(self, **changes):
-        tool = json.loads((self.root / "tool.json").read_text())
-        tool.update(changes)
-        (self.root / "tool.json").write_text(json.dumps(tool))
-
-    def test_build_is_scoped_to_web_and_escapes_metadata(self):
-        (self.root / "private.txt").write_text("must not publish")
-        self.edit(title='<img src=x onerror="bad()">')
+    def test_sources_images_routes_and_search_metadata(self):
         build(self.root)
-        page = (self.root / "dist/index.html").read_text()
-        self.assertIn('&lt;img', page)
-        self.assertNotIn('<img', page)
-        self.assertNotIn('{{', page)
-        self.assertIn('href="./style.css"', page)
-        self.assertFalse((self.root / "dist/private.txt").exists())
-        self.assertTrue((self.root / "dist/.nojekyll").exists())
+        out = self.root / 'dist'
+        sitemap = ElementTree.parse(out / 'sitemap.xml')
+        urls = [e.text for e in sitemap.iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
+        self.assertEqual(len(urls),len(self.index['places'])+2)
+        for place in self.index['places']:
+            path = 'results/' + place['slug'] + '/'
+            url = 'https://coolcode.ca/torontofireplates/' + path
+            self.assertIn(url,urls)
+            html = (out / path / 'index.html').read_text()
+            self.assertIn(f'rel="canonical" href="{url}"',html)
+            self.assertIn('aria-current="page" href="../../'+path+'"',html)
+            self.assertIn('/assets/tool-metrics.js', html)
+            self.assertIn('Public-domain scan and reuse details',html)
+            self.assertNotIn('%%', html)
+            self.assertNotIn('{{', html)
+            for (year, edition), number in zip(self.index['editions'].items(), place['pages']):
+                self.assertIn(f'{edition["pdf"]}#page={number}',html)
+                self.assertTrue((out / 'maps' / f'{place["slug"]}-{year}.webp').is_file())
+        self.assertFalse((out / 'data/plates.json').exists())
 
-    def test_reporting_is_scoped_to_initialized_coolcode_tools(self):
-        for owner, slug, enabled in [
-            ("jsdyer", "coolcode-tool-template", False),
-            ("another-owner", "my-tool", False),
-            ("jsdyer", "my-tool", True),
-        ]:
-            with self.subTest(owner=owner, slug=slug):
-                self.edit(id=slug, url=f"/{slug}/", source=f"https://github.com/{owner}/{slug}")
+    def test_another_verified_place_can_be_added(self):
+        place = dict(self.index['places'][0], slug='test-location', title='New location & excerpt')
+        self.index['places'].append(place)
+        self.path.write_text(json.dumps(self.index))
+        for year in self.index['editions']:
+            folder = self.root / 'web/maps'
+            shutil.copyfile(folder / f'front-street-rail-yards-{year}.webp',folder / f'test-location-{year}.webp')
+        build(self.root)
+        self.assertIn('New location &amp; excerpt', (self.root / 'dist/results/test-location/index.html').read_text())
+        self.assertIn('test-location/', (self.root / 'dist/results/index.html').read_text())
+
+    def test_invalid_or_incomplete_inputs_preserve_the_last_good_output(self):
+        build(self.root)
+        output = self.root / 'dist/index.html'
+        existing = output.read_bytes()
+        for slug in ('../elsewhere', self.index['places'][1]['slug'], 'missing-scans'):
+            self.index['places'][0]['slug'] = slug
+            self.path.write_text(json.dumps(self.index))
+            with self.assertRaises(ValueError):
                 build(self.root)
-                page = (self.root / "dist/index.html").read_text()
-                self.assertEqual('/assets/tool-metrics.js' in page, enabled)
-                self.assertEqual('data-coolcode-commitments' in page, enabled)
-                self.assertEqual('href="/about/#our-commitments"' in page, enabled)
-                self.assertEqual(f'https://coolcode.ca/report/?tool={slug}' in page, enabled)
-                self.assertNotIn("{{", page)
+            self.assertEqual(output.read_bytes(),existing)
 
-    def test_common_pages_are_opt_in_and_preserve_root_search_title_and_stats(self):
-        self.edit(id="example", url="/example/", source="https://github.com/jsdyer/example")
-        build(self.root)
-        route = self.root / "dist/remove-duplicate-cities/index.html"
-        self.assertFalse(route.exists())
-        entry = self.root / "web/index.html"
-        entry.write_text(re.sub(r"<title>.*?</title>", "<title>Custom search title · CoolCode</title>",
-                                entry.read_text(), count=1, flags=re.S))
-        shutil.copytree(ROOT / "examples/common-pages", self.root / "common-pages")
-        build(self.root)
-        root = (self.root / "dist/index.html").read_text()
-        self.assertIn("<title>Custom search title · CoolCode</title>", root)
-        self.assertIn('href="./remove-duplicate-cities/"', root)
-        self.assertIn('rel="canonical" href="https://coolcode.ca/example/"', root)
-        page = route.read_text()
-        self.assertIn("<title>Remove duplicate cities from a list · CoolCode</title>", page)
-        self.assertIn('rel="canonical" href="https://coolcode.ca/example/remove-duplicate-cities/"', page)
-        self.assertIn('src="../app.mjs"', page)
-        self.assertIn('data-tool-id="example"', page)
-        self.assertEqual(page.count('data-coolcode-commitments'), 1)
-        self.assertIn('src="/assets/tool-metrics.js"', page)
-        self.assertIn("Vancouver\nHalifax\nCharlottetown</textarea>", page)
-
-    def test_rejects_invalid_common_page_paths_and_collisions(self):
-        directory = self.root / "common-pages"
-        directory.mkdir()
-        manifest = directory / "manifest.json"
-        for slug in ("../escape", "/absolute", "a/b", "x?name=1", ""):
-            with self.subTest(slug=slug):
-                manifest.write_text(json.dumps([{"slug": slug, "title": "T", "description": "D"}]))
-                with self.assertRaises(ValueError):
-                    build(self.root)
-        manifest.write_text('[{"slug":"data","title":"Data","description":"Some data"}]')
-        (self.root / "web/data").mkdir()
-        with self.assertRaisesRegex(ValueError, "collides"):
-            build(self.root)
-
-    def test_url_matches_tool_id(self):
-        self.edit(url="/different/")
-        with self.assertRaises(ValueError): metadata(self.root)
-
-    def test_requires_a_source_sentence_and_a_guide_note(self):
-        (self.root / "README.md").write_text("# A tool")
-        with self.assertRaisesRegex(ValueError, "README note"):
+    def test_metadata_requires_a_real_source_and_guide(self):
+        (self.root / 'README.md').write_text('# Example')
+        with self.assertRaisesRegex(ValueError,'README note'):
             metadata(self.root)
-        self.edit(data_info={"mode": "local", "detail": ""})
-        with self.assertRaisesRegex(ValueError, "homepage card"):
-            metadata(self.root)
-
-    def test_browser_access_is_explicit(self):
-        self.edit(access="install")
-        with self.assertRaisesRegex(ValueError, "immediately usable"):
-            metadata(self.root)
-
-    def test_failed_build_keeps_existing_output(self):
-        build(self.root)
-        existing = (self.root / "dist/index.html").read_bytes()
-        self.edit(source="javascript:bad()")
-        with self.assertRaises(ValueError): build(self.root)
-        self.assertEqual((self.root / "dist/index.html").read_bytes(), existing)
-
-
-if __name__ == "__main__": unittest.main()

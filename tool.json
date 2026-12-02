@@ -1,16 +1,24 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "torontofireplates",
+  "title": "Toronto Fire Plates",
+  "description": "Slide between two Goad fire insurance atlases to see how Toronto streets, buildings and neighbourhoods changed from 1884 to 1890.",
+  "category": "places",
+  "tags": [
+    "Toronto",
+    "Ontario",
+    "fire insurance",
+    "historical maps",
+    "Goad atlas",
+    "Toronto Island",
+    "Davisville"
+  ],
+  "icon": "map",
+  "url": "/torontofireplates/",
+  "source": "https://github.com/jsdyer/torontofireplates",
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "mode": "reference",
+    "detail": "Two public-domain Goad atlases from Library and Archives Canada supply matched Toronto map excerpts from 1884 and March 1890."
   }
 }

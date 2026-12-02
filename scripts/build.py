@@ -9,6 +9,7 @@ import tempfile
 from urllib.parse import urlsplit
 
 from search_metadata import add_search_metadata
+from plates import comparison, directory
 
 ROOT = Path(__file__).resolve().parents[1]
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -42,29 +43,6 @@ def metadata(root=ROOT):
     return tool
 
 
-def read_common_pages(root):
-    directory = root / "common-pages"
-    path = directory / "manifest.json"
-    if not path.exists():
-        return []
-    if directory.is_symlink() or path.is_symlink():
-        raise ValueError("Common-use definitions must not be symlinks")
-    entries = json.loads(path.read_text(encoding="utf-8"))
-    if not isinstance(entries, list):
-        raise ValueError("Expected a list of common-use pages")
-    seen = set()
-    for entry in entries:
-        if not isinstance(entry, dict) or set(entry) != {"slug", "title", "description"}:
-            raise ValueError("Each common-use page needs a slug, title and description")
-        if not all(isinstance(v, str) and v.strip() for v in entry.values()):
-            raise ValueError("Empty or invalid common-use page field")
-        slug = entry["slug"]
-        if not SLUG.fullmatch(slug) or slug in seen:
-            raise ValueError("Common-use slugs must be safe, unique directory names")
-        seen.add(slug)
-    return entries
-
-
 def render_page(page, tool, asset_prefix):
     page = page.replace("{{ASSET_PREFIX}}", asset_prefix)
     for token, key in {"TITLE": "title", "DESCRIPTION": "description", "TOOL_ID": "id", "SOURCE_URL": "source"}.items():
@@ -89,7 +67,7 @@ def render_page(page, tool, asset_prefix):
         page = page.replace(placeholder, markup if on_coolcode else "")
     if re.search(r"\{\{[A-Z_]+\}\}", page):
         raise ValueError("Unresolved template placeholder in web/index.html")
-    return add_search_metadata(page, tool)
+    return add_search_metadata(page, tool, category="EducationalApplication")
 
 
 def build(root=ROOT):
@@ -103,27 +81,41 @@ def build(root=ROOT):
     with tempfile.TemporaryDirectory(prefix="coolcode-tool-") as temporary:
         stage = Path(temporary) / "site"
         shutil.copytree(web, stage)
-        index = stage / "index.html"
-        page = index.read_text(encoding="utf-8")
-        common = read_common_pages(root)
-        links = ' · '.join(f'<a href="./{entry["slug"]}/">{escape(entry["title"])}</a>' for entry in common)
-        marker = "<!-- common-use-links -->"
-        if common and marker not in page:
-            raise ValueError("Add the common-use-links marker to the main page")
-        page = page.replace(marker, f'<nav aria-label="Common uses">{links}</nav>' if common else "")
-        index.write_text(render_page(page, tool, "./"), encoding="utf-8")
-        for entry in common:
-            directory = stage / entry["slug"]
-            if directory.exists():
-                raise ValueError(f"Common-use route collides with web content: {entry['slug']}")
-            directory.mkdir()
-            definition = root / "common-pages" / (entry["slug"] + ".html")
-            if definition.is_symlink():
-                raise ValueError("Common-use HTML must not be a symlink")
-            preset = dict(tool, title=entry["title"], description=entry["description"],
-                          url=f'{tool["url"]}{entry["slug"]}/')
-            body = render_page(definition.read_text(encoding="utf-8"), preset, "../")
-            (directory / "index.html").write_text(body, encoding="utf-8")
+        template = (web / "index.html").read_text(encoding="utf-8")
+        index = json.loads((root / 'data/plates.json').read_text(encoding='utf-8'))
+        places = index['places']
+        slugs = [place['slug'] for place in places]
+        if not places or len(set(slugs)) != len(slugs) or not all(SLUG.fullmatch(slug) for slug in slugs):
+            raise ValueError('Expected unique, safe place slugs')
+        if list(index['editions']) != ['1884', '1890']:
+            raise ValueError('Expected paired 1884 and 1890 editions')
+        routes = []
+
+        def save(route, record, prefix, title, content):
+            output_dir = stage / route
+            output_dir.mkdir(exist_ok=True, parents=True)
+            brand = f'<a href="{prefix}">Toronto Fire Plates</a>' if route else ''
+            page = template.replace('%%TOOL_HOME%%', brand).replace('%%CONTENT%%', content).replace('%%SEARCH_TITLE%%', escape(title))
+            (output_dir / 'index.html').write_text(render_page(page, record, prefix), encoding='utf-8')
+            routes.append(record['url'])
+
+        save('', tool, './', 'Compare Toronto fire insurance maps from 1884 and 1890',
+             comparison(index, places[0], './'))
+        record = dict(tool, title='Toronto fire insurance plate index', url=tool['url'] + 'results/',
+                      description='Browse matched 1884 and 1890 fire insurance maps of Toronto by place, from harbour rail yards to Davisville.')
+        save('results', record, '../', record['title'], directory(index, '../'))
+        for place in places:
+            for year in index['editions']:
+                if not (stage / 'maps' / f"{place['slug']}-{year}.webp").is_file():
+                    raise ValueError(f"Missing {year} scan for {place['slug']}")
+            route = 'results/' + place['slug'] + '/'
+            title = place['title'] + ' in 1884 and 1890'
+            record = dict(tool, title=title, description=place['description'], url=tool['url'] + route)
+            save(route, record, '../../', title + ' | Toronto Fire Plates', comparison(index, place, '../../'))
+        if tool['source'] == 'https://github.com/jsdyer/' + tool['id']:
+            urls = ''.join(f'<url><loc>https://coolcode.ca{escape(url)}</loc></url>' for url in routes)
+            (stage / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n'
+                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + urls + '</urlset>\n')
         (stage / ".nojekyll").touch()
         if output.exists():
             shutil.rmtree(output)

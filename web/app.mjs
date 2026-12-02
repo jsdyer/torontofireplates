@@ -1,40 +1,43 @@
-import { cleanLines } from './model.mjs';
-const input = document.querySelector('#input');
-const output = document.querySelector('#output');
-const status = document.querySelector('#status');
-const copy = document.querySelector('#copy');
-function update() {
-  const result = cleanLines(input.value);
-  output.value = result.text;
-  status.textContent = result.count
-    ? `${result.count} unique ${result.count === 1 ? 'line' : 'lines'}. ${result.removed} ${result.removed === 1 ? 'duplicate' : 'duplicates'} removed.`
-    : 'Paste one item per line or restore the example.';
-  copy.disabled = result.count === 0;
-}
-input.addEventListener('input', update);
-document.querySelector('#sample').addEventListener('click', () => {
-  input.value = input.defaultValue;
-  update();
-});
-document.querySelector('#clear').addEventListener('click', () => {
-  input.value = '';
-  update();
-  input.focus();
-});
-if (navigator.clipboard && window.isSecureContext) {
-  copy.hidden = false;
-  copy.disabled = true;
-  copy.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(output.value);
-      status.textContent = 'Result copied.';
-    } catch {
-      output.focus();
-      output.select();
-      status.textContent = 'Copy was unavailable. The result is selected so you can copy it manually.';
+import { splitState } from './model.mjs';
+
+const board = document.querySelector('#map');
+if (board) {
+  const slider = document.querySelector('#reveal');
+  const zoom = document.querySelector('#zoom');
+  const position = document.querySelector('#position');
+  const positionField = document.querySelector('#position-field');
+  const buttons = Array.from(document.querySelectorAll('[data-split]'));
+
+  function renderSplit(value) {
+    const view = splitState(value);
+    slider.value = String(view.early);
+    slider.setAttribute('aria-valuetext', view.description);
+    board.style.setProperty('--split', view.early + '%');
+    board.classList.toggle('early-only', view.late === 0);
+    board.classList.toggle('late-only', view.early === 0);
+    for (const button of buttons) {
+      const preset = Number(button.dataset.split);
+      const selected = preset === 50 ? view.early > 0 && view.late > 0 : preset === view.early;
+      button.setAttribute('aria-pressed', String(selected));
     }
-  });
+  }
+
+  function renderZoom() {
+    const [x, y] = position.value.split(',');
+    board.style.setProperty('--zoom', zoom.value);
+    board.style.setProperty('--origin', x + '% ' + y + '%');
+    positionField.hidden = zoom.value === '1';
+  }
+
+  for (const button of buttons) {
+    button.addEventListener('click', () => renderSplit(button.dataset.split));
+  }
+  slider.addEventListener('input', () => renderSplit(slider.value));
+  zoom.addEventListener('change', renderZoom);
+  position.addEventListener('change', renderZoom);
+  renderSplit(slider.value);
+  renderZoom();
+  slider.hidden = false;
+  document.querySelector('#controls').hidden = false;
+  board.classList.add('interactive');
 }
-if (input.value) update();
-// Namespace future preference storage as coolcode:<tool-id>:<key>.
-// Do not persist pasted text or uploads by default.

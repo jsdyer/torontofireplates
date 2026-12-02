@@ -1,0 +1,411 @@
+{
+  "editions": {
+    "1884": {
+      "title": "Atlas of the city of Toronto and suburbs",
+      "publisher": "Chas. E. Goad",
+      "catalogue": "https://recherche-collection-search.bac-lac.gc.ca/eng/home/record?app=fonandcol&IdNumber=3825041",
+      "record": "R6990-415-2-E",
+      "file": "Atlas_of_the_city_of_Toronto_and_suburbs,_1884.pdf",
+      "pdf": "https://upload.wikimedia.org/wikipedia/commons/f/f3/Atlas_of_the_city_of_Toronto_and_suburbs%2C_1884.pdf",
+      "sha256": "644578c8d3a5fda07cbc6abfaf9ea5b102c6273133af286a13b1a37d609f4ceb"
+    },
+    "1890": {
+      "title": "Atlas of the City of Toronto and vicinity, March 1890",
+      "publisher": "Chas. E. Goad",
+      "catalogue": "https://recherche-collection-search.bac-lac.gc.ca/eng/home/record?app=fonandcol&IdNumber=3825030",
+      "record": "R6990-414-0-E",
+      "file": "Atlas_of_the_city_of_Toronto_and_vicinity,_March_1890.pdf",
+      "pdf": "https://upload.wikimedia.org/wikipedia/commons/6/66/Atlas_of_the_city_of_Toronto_and_vicinity%2C_March_1890.pdf",
+      "sha256": "52fd2f8b901603152c26e400da874702815da5b1e789c0418b5b3d3150fa0019"
+    }
+  },
+  "places": [
+    {
+      "slug": "front-street-rail-yards",
+      "short": "Harbour rail yards",
+      "title": "Front Street rail yards",
+      "description": "Follow the railway tracks along Toronto Harbour and compare the freight shed and piers south of Front Street in 1884 and 1890.",
+      "caption": "Front Street West, between Clarence Square and Simcoe Street",
+      "notes": [
+        [
+          "Freight shed",
+          "Trace the long shed just south of Front Street. Its western end reaches farther toward the round buildings on the 1890 plate."
+        ],
+        [
+          "Harbour edge",
+          "Follow the wharves around Toronto Water Works. The two editions use different linework for the water and show different pier outlines."
+        ]
+      ],
+      "pages": [
+        7,
+        8
+      ],
+      "plates": [
+        2,
+        2
+      ],
+      "crop": [
+        39,
+        27,
+        955,
+        624
+      ],
+      "anchors": [
+        [
+          317,
+          211,
+          329,
+          207
+        ],
+        [
+          599,
+          212,
+          606,
+          211
+        ],
+        [
+          599,
+          52,
+          606,
+          58
+        ],
+        [
+          948,
+          212,
+          947,
+          213
+        ],
+        [
+          124,
+          364,
+          136,
+          356
+        ],
+        [
+          228,
+          332,
+          240,
+          325
+        ],
+        [
+          522,
+          519,
+          531,
+          507
+        ]
+      ],
+      "alignment": "Street corners along Front Street, circular rail buildings and the Toronto Water Works building."
+    },
+    {
+      "slug": "st-james-square",
+      "short": "St. James Square",
+      "title": "St. James Square and Gould Street",
+      "description": "Compare the Normal School, the Education Department and surrounding lots between Gerrard and Gould streets in two Toronto fire insurance atlases.",
+      "caption": "Gerrard Street East to Wilton Avenue, east of Yonge Street",
+      "notes": [
+        [
+          "Normal and Model schools",
+          "Start in the large block north of Gould Street. The 1884 sheet names the Normal School and Model School; the 1890 sheet repeats both names beneath the campus."
+        ],
+        [
+          "Around the square",
+          "Compare the small building shapes east of Church Street. Rear buildings and narrow passageways are easier to see after zooming."
+        ]
+      ],
+      "pages": [
+        18,
+        19
+      ],
+      "plates": [
+        13,
+        13
+      ],
+      "crop": [
+        54,
+        81,
+        940,
+        587
+      ],
+      "anchors": [
+        [
+          199,
+          324,
+          206,
+          350
+        ],
+        [
+          411,
+          325,
+          415,
+          350
+        ],
+        [
+          199,
+          106,
+          207,
+          143
+        ],
+        [
+          414,
+          105,
+          415,
+          143
+        ],
+        [
+          787,
+          325,
+          781,
+          353
+        ],
+        [
+          432,
+          569,
+          437,
+          582
+        ],
+        [
+          70,
+          566,
+          82,
+          580
+        ]
+      ],
+      "alignment": "Block corners around St. James Square and along Gould Street and Wilton Avenue."
+    },
+    {
+      "slug": "king-and-church",
+      "short": "King & Church",
+      "title": "King and Church streets",
+      "description": "Find St. James’ Cathedral, the court house and the St. Lawrence market buildings in Toronto’s 1884 and 1890 insurance atlases.",
+      "caption": "Toronto’s civic and commercial blocks around King Street East",
+      "notes": [
+        [
+          "St. James’ Cathedral",
+          "Find the cathedral footprint on the north side of King at Church. The open area around it distinguishes it from the closely spaced shops across the street."
+        ],
+        [
+          "Market and court house",
+          "Follow King east toward Market Street, then look northwest of Church and King for the court house and neighbouring public offices."
+        ]
+      ],
+      "pages": [
+        12,
+        13
+      ],
+      "plates": [
+        7,
+        7
+      ],
+      "crop": [
+        70,
+        68,
+        941,
+        640
+      ],
+      "anchors": [
+        [
+          87,
+          439,
+          89,
+          438
+        ],
+        [
+          422,
+          439,
+          417,
+          442
+        ],
+        [
+          444,
+          440,
+          437,
+          442
+        ],
+        [
+          675,
+          439,
+          662,
+          444
+        ],
+        [
+          818,
+          438,
+          806,
+          446
+        ],
+        [
+          87,
+          94,
+          94,
+          112
+        ],
+        [
+          675,
+          162,
+          669,
+          180
+        ],
+        [
+          920,
+          575,
+          903,
+          573
+        ]
+      ],
+      "alignment": "Street and block corners along King, Church, Richmond and George streets."
+    },
+    {
+      "slug": "toronto-island",
+      "short": "Toronto Island",
+      "title": "Toronto Island and Block House Bay",
+      "description": "Trace the lots, lagoons and park labels on Goad’s two Island of Hiawatha plans of Toronto Island.",
+      "caption": "Island of Hiawatha, between Toronto Harbour and Lake Ontario",
+      "notes": [
+        [
+          "An island in lots",
+          "Follow the numbered lots from Block House Bay toward the lake. The 1884 plate calls the long strip along the beach a promenade."
+        ],
+        [
+          "The park on paper",
+          "The 1890 drawing sets the words “The Island Park” across the southern lots. The 1884 plate’s own note says it shows buildings from the plans used by its compiler."
+        ]
+      ],
+      "pages": [
+        35,
+        36
+      ],
+      "plates": [
+        30,
+        30
+      ],
+      "crop": [
+        30,
+        88,
+        960,
+        621
+      ],
+      "anchors": [
+        [
+          124,
+          106,
+          134,
+          117
+        ],
+        [
+          154,
+          318,
+          153,
+          316
+        ],
+        [
+          303,
+          258,
+          298,
+          259
+        ],
+        [
+          296,
+          292,
+          294,
+          295
+        ],
+        [
+          552,
+          450,
+          544,
+          438
+        ],
+        [
+          182,
+          590,
+          172,
+          573
+        ],
+        [
+          844,
+          251,
+          828,
+          250
+        ]
+      ],
+      "alignment": "The Hanlan’s Point hotel, numbered lot boundaries and intersections on the island plan. Shoreline matches vary between editions."
+    },
+    {
+      "slug": "davisville-and-deer-park",
+      "short": "Davisville",
+      "title": "Davisville and Deer Park",
+      "description": "Trace Yonge Street past the Clergy Reserve and Mount Pleasant Cemetery, then inspect Goad’s larger 1890 Davisville plate.",
+      "caption": "Yonge Street through Davisville and Deer Park, on the north district sheets",
+      "notes": [
+        [
+          "Yonge Street",
+          "Trace the diagonal road through the lots west of the Clergy Reserve. The 1890 edition outlines the area covered by its larger-scale detail plate 38."
+        ],
+        [
+          "Davisville at street scale",
+          "Open the 1890 detail below to see building footprints near Davisville Avenue. The City’s heritage report identifies the semi-detached houses just south of the Methodist church."
+        ]
+      ],
+      "pages": [
+        42,
+        55
+      ],
+      "plates": [
+        37,
+        49
+      ],
+      "crop": [
+        330,
+        61,
+        853,
+        367
+      ],
+      "anchors": [
+        [
+          776,
+          60,
+          770,
+          241
+        ],
+        [
+          776,
+          302,
+          770,
+          480
+        ],
+        [
+          295,
+          303,
+          296,
+          481
+        ],
+        [
+          296,
+          62,
+          298,
+          244
+        ],
+        [
+          465,
+          302,
+          465,
+          481
+        ]
+      ],
+      "alignment": "Concession boundaries and intersections on the two district-scale maps.",
+      "detail": {
+        "year": "1890",
+        "page": 44,
+        "plate": 38,
+        "crop": [
+          115,
+          247,
+          510,
+          479
+        ],
+        "caption": "Detail of plate 38. Yonge Street passes through Davisville near the left of the drawing. Davisville Avenue runs east from it.",
+        "report": "https://www.toronto.ca/legdocs/mmis/2017/te/bgrd/backgroundfile-105072.pdf#page=13"
+      }
+    }
+  ]
+}
