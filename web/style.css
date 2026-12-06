@@ -95,3 +95,21 @@ figure:has(.board:not(.interactive)) figcaption{display:none}
   .top{font-size:.77rem;flex-wrap:wrap}
   .top a{white-space:nowrap}
 }
+
+h1::before {
+  content: "";
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-right: .25em;
+  vertical-align: -.15em;
+  background: url("./mark.svg") center / contain no-repeat;
+}
+:root { --ink:#382936; --ground:#fcf7ec; --red:#983f42; --green:#563147; --rule:#c8b6ac; }
+header { background:#f5e6d9; }
+.top { padding-block:.6rem; }
+.intro { padding:.9rem 0 .75rem; }
+.intro h1 { font-size:clamp(1.95rem,4.2vw,3.55rem); }
+.intro p { margin-top:.35rem; max-width:94ch; }
+.places { background:#fffaf2; padding-inline:.6rem; }
+@media(max-width:480px) { .places { gap:0 .8rem; } }

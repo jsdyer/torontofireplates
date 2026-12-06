@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Coloured lots on a street plan</title>
+  <rect width="64" height="64" rx="13" fill="#513645"/>
+  <g fill="#f7e8c9" transform="rotate(-14 32 32)">
+    <rect x="10" y="10" width="44" height="44" rx="2"/>
+    <path fill="#d37a78" stroke="#513645" stroke-width="2" d="M10 10h22v18H19v-6h-9ZM41 10h13v18H41Z"/>
+    <path fill="#efc24e" stroke="#513645" stroke-width="2" d="M10 36h22v18H10ZM41 36h13v18H41Z"/>
+    <path stroke="#513645" stroke-width="2" d="M22 10v12m-2 14v18m21-10h13"/>
+  </g>
+</svg>
